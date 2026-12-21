@@ -6,10 +6,11 @@
 <dict>
   <key>CFBundleDevelopmentRegion</key>
   <string>en</string>
-  <!-- The bundle ships English and Simplified Chinese (the app's own translation loads by
-       default; this list is what makes Cocoa localize its system menu items — Services,
-       Hide, Show All — for Chinese users). Development region stays en: it is the source
-       language and the fallback for everyone else. -->
+  <!-- The bundle ships English and Simplified Chinese. This list (with the .lproj folders
+       bundle.py copies into Resources) tells macOS the app is localized; the application
+       menu's own strings come from Qt's cocoa plugin through the app's translation
+       catalog, not from Cocoa. Development region stays en: it is the source language
+       and the fallback for everyone else. -->
   <key>CFBundleLocalizations</key>
   <array>
     <string>zh-Hans</string>

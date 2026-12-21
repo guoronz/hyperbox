@@ -1,7 +1,12 @@
 # Translations
 
 `hyperbox_zh_CN.ts` is the Simplified Chinese translation of every `qsTr()` string in
-`crates/app/qml` and `crates/ui`. It installs itself at startup when the system language
+`crates/app/qml` and `crates/ui`, plus seven hand-maintained entries in the
+`MAC_APPLICATION_MENU` and `QMenuBar` contexts: Qt's cocoa plugin builds the macOS
+application menu itself and translates those strings through the installed catalog
+(normally Qt's own `qtbase_zh_CN.qm`, which this app does not bundle), so without
+them About/Preferences/Services/Hide/Quit stay English. `lupdate` does not know
+those contexts — if a regeneration drops them, put them back. It installs itself at startup when the system language
 is Chinese (`cpp/translator.cpp`); `HYPERBOX_LANGUAGE=zh_CN` forces it, `=en` disables it.
 
 The compiled `hyperbox_zh_CN.qm` is committed base64-encoded as
