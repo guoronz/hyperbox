@@ -3,7 +3,8 @@
 //! while it runs. The screens read [`Snapshot`]s; every call to the service runs on the mail
 //! runtime, never on the GUI thread (docs/adr/0008).
 //!
-//! - Real mode: the service at `HYPERBOX_BOOKING_URL` (else `wire::DEFAULT_URL`); the copy is
+//! - Real mode: the service at `HYPERBOX_BOOKING_URL`, else the Settings server, else
+//!   `wire::DEFAULT_URL` (see `configured_base_url`); the copy is
 //!   `booking.json` in the data folder.
 //! - Offline mode (`HYPERBOX_OFFLINE=1`): the copy shows, and every call waits for the network.
 //! - Demo mode: the in-memory [`DemoService`]; `HYPERBOX_DEMO_BOOKING=off` starts with booking off.
@@ -15,7 +16,7 @@ use std::time::Duration;
 use hyperbox_auth::{BOOKING_ACCOUNT, SecretKind};
 use hyperbox_booking::local::{self, Drained, Fetched, Seen};
 use hyperbox_booking::model::*;
-use hyperbox_booking::wire::{HttpWire, Reply, Request, Wire, base_url};
+use hyperbox_booking::wire::{DEFAULT_URL, HttpWire, Reply, Request, Wire};
 use hyperbox_booking::{Client, DemoService, Edit, Failure, Local, demo::DEMO_KEY};
 use hyperbox_core::contract::model::{Account, AccountId};
 use hyperbox_core::contract::{BoxFuture, Error};
@@ -175,7 +176,7 @@ pub(crate) fn bookings() -> &'static Bookings {
                 let wire: Arc<dyn Wire> = if *offline {
                     Arc::new(Offline)
                 } else {
-                    match HttpWire::new(&base_url()) {
+                    match HttpWire::new(&configured_base_url()) {
                         Ok(wire) => Arc::new(wire),
                         Err(_) => Arc::new(Offline),
                     }
@@ -808,7 +809,57 @@ pub(crate) fn link_base() -> String {
     if service().is_demo() && !matches!(MODE.get(), Some(Mode::Real { offline: true, .. })) {
         return hyperbox_booking::wire::link_base(hyperbox_booking::demo::DEMO_BASE);
     }
-    hyperbox_booking::wire::link_base(&base_url())
+    hyperbox_booking::wire::link_base(&configured_base_url())
+}
+
+/// The booking service this install talks to: `HYPERBOX_BOOKING_URL`, else the server the
+/// person set in Settings › Advanced (`[booking] serverUrl` in settings.conf — their own
+/// deployment of services/booking), else the default service. Read when the wire is made,
+/// so a change applies on the next start.
+pub(crate) fn configured_base_url() -> String {
+    if let Ok(url) = std::env::var("HYPERBOX_BOOKING_URL") {
+        if let Some(url) = valid_server_url(&url) {
+            return url;
+        }
+    }
+    let settings = std::fs::read_to_string(hyperbox_core::profile::settings_file())
+        .unwrap_or_default();
+    server_url_from_settings(&settings)
+        .unwrap_or_else(|| DEFAULT_URL.to_owned())
+}
+
+/// `[booking] serverUrl` from the Qt INI settings file, when it holds a usable URL.
+fn server_url_from_settings(settings: &str) -> Option<String> {
+    let mut in_booking = false;
+    for line in settings.lines() {
+        let line = line.trim();
+        if line.starts_with('[') {
+            in_booking = line == "[booking]";
+        } else if in_booking {
+            if let Some(value) = line.strip_prefix("serverUrl=") {
+                return valid_server_url(value.trim().trim_matches('"'));
+            }
+        }
+    }
+    None
+}
+
+/// A booking server URL the app will use: https anywhere, http only on this computer (a
+/// local `wrangler dev`). Anything else — a typo in Settings, a hand-edited file — falls
+/// back to the default service instead of sending calendar access somewhere unexpected.
+fn valid_server_url(url: &str) -> Option<String> {
+    let url = url.trim().trim_end_matches('/');
+    let (scheme, rest) = url.split_once("://")?;
+    let host = rest.split(['/', ':']).next().unwrap_or("");
+    let local = matches!(host, "localhost" | "127.0.0.1" | "[::1]");
+    if host.is_empty() || rest.contains(char::is_whitespace) {
+        return None;
+    }
+    match scheme {
+        "https" => Some(url.to_owned()),
+        "http" if local => Some(url.to_owned()),
+        _ => None,
+    }
 }
 
 /// The computer's IANA zone ("Europe/Berlin"), else UTC.

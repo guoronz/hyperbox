@@ -1188,6 +1188,10 @@ Window {
         if (window.displayingCalendar) calendar.item.openShortcuts(via)
         else shell.item?.openShortcutSheet(via)
     }
+    // The Edit menu's Select All, when no text input has the focus (MacMenuBar).
+    function selectAllThreads() {
+        if (!window.displayingCalendar && !window.settingsOpen) shell.item?.selectAllThreads()
+    }
     function toggleNavigation() {
         if (window.displayingCalendar) calendar.item.toggleNavigation(Qt.TabFocusReason)
         else shell.item?.toggleSidebar(Qt.TabFocusReason)

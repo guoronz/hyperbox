@@ -1,0 +1,3 @@
+/* English localization (the development region). */
+CFBundleName = "Hyperbox";
+CFBundleDisplayName = "Hyperbox";

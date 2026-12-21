@@ -850,3 +850,31 @@ fn another_refusal_asks_for_no_grant() {
 fn service_account() -> AccountId {
     service().accounts()[0].id
 }
+
+#[test]
+fn the_booking_server_comes_from_settings_when_set() {
+    let settings = "[compose]\nplainText=false\n\n[booking]\nnotify=true\nserverUrl=https://book.example.com/\n";
+    assert_eq!(
+        server_url_from_settings(settings).as_deref(),
+        Some("https://book.example.com")
+    );
+    // Another section's key, an empty value and a missing file all mean the default.
+    assert_eq!(server_url_from_settings("[general]\nserverUrl=https://x.example\n"), None);
+    assert_eq!(server_url_from_settings("[booking]\nserverUrl=\n"), None);
+    assert_eq!(server_url_from_settings(""), None);
+}
+
+#[test]
+fn only_https_or_local_booking_servers_are_used() {
+    assert_eq!(
+        valid_server_url(" https://book.example.com/ ").as_deref(),
+        Some("https://book.example.com")
+    );
+    assert_eq!(
+        valid_server_url("http://localhost:8787").as_deref(),
+        Some("http://localhost:8787")
+    );
+    assert_eq!(valid_server_url("http://book.example.com"), None);
+    assert_eq!(valid_server_url("book.example.com"), None);
+    assert_eq!(valid_server_url("https://"), None);
+}

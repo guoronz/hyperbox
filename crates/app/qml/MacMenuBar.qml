@@ -21,6 +21,16 @@ Native.MenuBar {
         const item = host.activeFocusItem
         if (item && typeof item[method] === "function") item[method]()
     }
+    // Select All: a text input selects its text; anywhere else (the list, the reader) it
+    // checks every thread in view. The menu key equivalent fires before the window sees
+    // Cmd A, so without this fallback the list never gets it.
+    function selectAll() {
+        const item = host.activeFocusItem
+        if (item && typeof item.selectAll === "function" && typeof item.cursorPosition === "number")
+            item.selectAll()
+        else if (typeof host.selectAllThreads === "function")
+            host.selectAllThreads()
+    }
 
     Native.Menu {
         title: qsTr("File")
@@ -37,7 +47,7 @@ Native.MenuBar {
         Native.MenuItem { text: qsTr("Cut"); shortcut: StandardKey.Cut; onTriggered: bar.editFocused("cut") }
         Native.MenuItem { text: qsTr("Copy"); shortcut: StandardKey.Copy; onTriggered: bar.editFocused("copy") }
         Native.MenuItem { text: qsTr("Paste"); shortcut: StandardKey.Paste; onTriggered: bar.editFocused("paste") }
-        Native.MenuItem { text: qsTr("Select All"); shortcut: StandardKey.SelectAll; onTriggered: bar.editFocused("selectAll") }
+        Native.MenuItem { text: qsTr("Select All"); shortcut: StandardKey.SelectAll; onTriggered: bar.selectAll() }
     }
     Native.Menu {
         title: qsTr("View")

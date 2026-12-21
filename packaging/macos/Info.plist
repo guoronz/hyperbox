@@ -6,6 +6,15 @@
 <dict>
   <key>CFBundleDevelopmentRegion</key>
   <string>en</string>
+  <!-- The bundle ships English and Simplified Chinese (the app's own translation loads by
+       default; this list is what makes Cocoa localize its system menu items — Services,
+       Hide, Show All — for Chinese users). Development region stays en: it is the source
+       language and the fallback for everyone else. -->
+  <key>CFBundleLocalizations</key>
+  <array>
+    <string>zh-Hans</string>
+    <string>en</string>
+  </array>
   <key>CFBundleExecutable</key>
   <string>hyperbox</string>
   <key>CFBundleIconFile</key>

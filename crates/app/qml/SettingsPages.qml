@@ -1373,6 +1373,8 @@ Item {
         location: AppInfo.settingsFile
         category: "booking"
         property bool notify: true
+        // The person's own booking service (Settings › Advanced); empty: the default one.
+        property string serverUrl: ""
     }
     // An agent changed settings that this page keeps its own copy of (docs/adr/0023).
     function reloadSettings(category) {
@@ -1382,6 +1384,7 @@ Item {
             snippetSettings.reload()
         } else if (category === "booking") {
             bookingPrefs.notify = String(bookingPrefs.value("notify", true)) === "true"
+            bookingPrefs.serverUrl = String(bookingPrefs.value("serverUrl", ""))
         }
     }
 
@@ -1569,6 +1572,43 @@ Item {
         }
         TextEditorSettings {
             advanced: root.advanced
+        }
+        SettingGroup {
+            title: qsTr("Booking")
+            SettingCard {
+                SettingRow {
+                    title: qsTr("Booking server")
+                    description: bookingServerField.invalid
+                        ? qsTr("That is not a usable address. Use an https address, such as https://book.example.com, or leave it empty.")
+                        : qsTr("Your own booking service, if you run one. Empty uses book.hyperbox.email. A change applies when Hyperbox next starts.")
+                    status: bookingServerField.invalid ? "danger" : ""
+                    TextField {
+                        id: bookingServerField
+                        objectName: "bookingServerField"
+                        Layout.preferredWidth: Theme.px(280)
+                        label: qsTr("Booking server")
+                        hideLabel: true
+                        text: bookingPrefs.serverUrl
+                        placeholderText: "https://book.hyperbox.email"
+                        property bool invalid: false
+                        function commit() {
+                            const value = text.trim().replace(/\/$/, "")
+                            const usable = value === ""
+                                || /^https:\/\/[^\s/]+/.test(value)
+                                || /^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?(\/[^\s]*)?$/.test(value)
+                            invalid = !usable
+                            if (usable) bookingPrefs.serverUrl = value
+                        }
+                        Connections {
+                            target: bookingServerField.input
+                            function onAccepted() { bookingServerField.commit() }
+                            function onActiveFocusChanged() {
+                                if (!bookingServerField.input.activeFocus) bookingServerField.commit()
+                            }
+                        }
+                    }
+                }
+            }
         }
     }
 

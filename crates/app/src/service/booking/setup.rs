@@ -6,7 +6,7 @@ use std::sync::Arc;
 use hyperbox_auth::{BOOKING_ACCOUNT, SecretKind};
 use hyperbox_booking::local;
 use hyperbox_booking::model::*;
-use hyperbox_booking::wire::{HttpWire, Wire, base_url};
+use hyperbox_booking::wire::{HttpWire, Wire};
 use hyperbox_booking::{Client, Edit};
 use hyperbox_core::contract::Error;
 use hyperbox_core::contract::model::AccountId;
@@ -434,7 +434,7 @@ impl Bookings {
             return demo;
         }
         match MODE.get() {
-            Some(Mode::Real { offline: false, .. }) => match HttpWire::new(&base_url()) {
+            Some(Mode::Real { offline: false, .. }) => match HttpWire::new(&super::configured_base_url()) {
                 Ok(wire) => Arc::new(wire),
                 Err(_) => Arc::new(Offline),
             },

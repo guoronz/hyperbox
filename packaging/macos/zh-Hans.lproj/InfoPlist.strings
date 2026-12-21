@@ -1,0 +1,3 @@
+/* Simplified Chinese localization: its presence makes Cocoa localize the system menu items. */
+CFBundleName = "Hyperbox";
+CFBundleDisplayName = "Hyperbox";

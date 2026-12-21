@@ -461,9 +461,17 @@ AppFrame {
     KeyAction { action: "mail.select"; enabled: root.mailKeys && !root.draftsView && list.currentIndex >= 0; onActivated: inbox.toggleChecked(list.currentIndex) }
     KeyAction { action: "mail.selectDown"; enabled: root.mailKeys && !root.draftsView && list.currentIndex >= 0; onActivated: root.extendSelection(1) }
     KeyAction { action: "mail.selectUp"; enabled: root.mailKeys && !root.draftsView && list.currentIndex >= 0; onActivated: root.extendSelection(-1) }
-    // Ctrl A checks every thread only while the list has the focus: in the reader it selects the
-    // mail's text, and in an editor it selects the text (a page takes no shortcut override).
-    KeyAction { action: "mail.selectAll"; enabled: root.mailKeys && !root.draftsView && root.inside(root.Window.activeFocusItem, list); onActivated: inbox.checkAll() }
+    // Ctrl A checks every thread in view, from the list or the reader alike. It only stands
+    // down for a text input (search, an editor), where it selects the text instead; mailKeys
+    // already excludes search and compose, this covers any other field.
+    readonly property bool textInputFocused: {
+        const item = root.Window.activeFocusItem
+        return !!item && typeof item.selectAll === "function" && typeof item.cursorPosition === "number"
+    }
+    function selectAllThreads() {
+        if (root.mailKeys && !root.draftsView && !root.textInputFocused) inbox.checkAll()
+    }
+    KeyAction { action: "mail.selectAll"; enabled: root.mailKeys && !root.draftsView && !root.textInputFocused; onActivated: inbox.checkAll() }
     // Enter opens the cursor's thread; the checks and the bar stay.
     KeyAction {
         action: "mail.open"

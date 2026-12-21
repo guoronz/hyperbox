@@ -13637,6 +13637,18 @@
 <context>
     <name>SettingsPages</name>
     <message>
+        <source>Booking server</source>
+        <translation>预约服务器</translation>
+    </message>
+    <message>
+        <source>That is not a usable address. Use an https address, such as https://book.example.com, or leave it empty.</source>
+        <translation>这个地址用不了。填 https 地址，比如 https://book.example.com，或者留空。</translation>
+    </message>
+    <message>
+        <source>Your own booking service, if you run one. Empty uses book.hyperbox.email. A change applies when Hyperbox next starts.</source>
+        <translation>你自己部署的预约服务。留空则使用 book.hyperbox.email。改完下次启动 Hyperbox 时生效。</translation>
+    </message>
+    <message>
         <location filename="../qml/SettingsPages.qml" line="216" />
         <location filename="../qml/SettingsPages.qml" line="1578" />
         <source>About</source>
