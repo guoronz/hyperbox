@@ -1713,6 +1713,7 @@ dependencies = [
  "libc",
  "log",
  "lol_html",
+ "qt-build-utils",
  "reqwest",
  "rusqlite",
  "rustix",

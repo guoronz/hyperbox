@@ -93,6 +93,7 @@ x11rb = "0.13.2"
 [build-dependencies]
 dotenvy = "0.15"
 cxx-qt-build.workspace = true
+qt-build-utils = "0.10"
 
 [[bin]]
 name = "hyperbox-capture"

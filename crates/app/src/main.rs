@@ -97,6 +97,7 @@ fn main() {
     hyperbox::init();
     hyperbox::set_desktop_identity();
     let mut app = QGuiApplication::new();
+    hyperbox::translator::install();
     hyperbox::diagnostics::watch_hangs();
     hyperbox::memory::start();
     hyperbox_ui::register_fonts();

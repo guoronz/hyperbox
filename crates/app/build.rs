@@ -1,7 +1,8 @@
 use std::path::PathBuf;
 use std::process::Command;
 
-use cxx_qt_build::{CxxQtBuilder, QmlFile, QmlModule};
+use cxx_qt_build::{CxxQtBuilder, QResource, QResources, QmlFile, QmlModule};
+use qt_build_utils::QResourceFile;
 
 fn main() {
     let app_dir =
@@ -223,6 +224,7 @@ fn main() {
                 "src/thread_reader.rs",
                 "src/tray.rs",
                 "src/wheel.rs",
+                "src/translator.rs",
                 "src/qml_dev.rs",
             ])
             .cpp_file("cpp/instance.cpp")
@@ -230,6 +232,7 @@ fn main() {
             .cpp_file("cpp/diagnostics.cpp")
             .cpp_file("cpp/memory.cpp")
             .cpp_file("cpp/wheel.cpp")
+            .cpp_file("cpp/translator.cpp")
             .cpp_file("cpp/qml_dev.cpp")
             .cpp_file("cpp/clipboard_file.cpp")
             .cpp_file("cpp/attachment_cache.cpp")
@@ -254,8 +257,61 @@ fn main() {
                     cc.include(private);
                 }
             })
+            .qrc_resources(QResources::new().resource(chinese_translation(&app_dir)))
             .build();
     }
+}
+
+/// The Simplified Chinese translation as the resource `i18n/hyperbox_zh_CN.qm`, which
+/// `cpp/translator.cpp` loads for a Chinese system language. The source of truth is
+/// `translations/hyperbox_zh_CN.ts`; the compiled `.qm` is committed base64-encoded
+/// (`translations/hyperbox_zh_CN.qm.b64`, regenerate with `lrelease` then `base64`) so
+/// building needs no Qt Linguist tools, and decoded here into OUT_DIR.
+fn chinese_translation(app_dir: &std::path::Path) -> QResource {
+    let encoded = app_dir.join("translations/hyperbox_zh_CN.qm.b64");
+    println!("cargo:rerun-if-changed={}", encoded.display());
+    let text = std::fs::read_to_string(&encoded)
+        .unwrap_or_else(|e| panic!("cannot read {}: {e}", encoded.display()));
+    let bytes = decode_base64(&text);
+    let out = PathBuf::from(std::env::var("OUT_DIR").expect("cargo sets OUT_DIR"))
+        .join("hyperbox_zh_CN.qm");
+    // Replace only when the bytes differ: a fresh mtime on an rcc input would rerun
+    // this script (and rebuild the app) on every build.
+    if std::fs::read(&out).ok().as_deref() != Some(bytes.as_slice()) {
+        std::fs::write(&out, &bytes).expect("write the decoded translation");
+    }
+    QResource::new().file(QResourceFile::new(&out).alias("i18n/hyperbox_zh_CN.qm"))
+}
+
+/// Decodes standard base64, ignoring whitespace. Panics on anything else: the input is
+/// a committed file, so a bad character is a broken commit, not a runtime case.
+fn decode_base64(text: &str) -> Vec<u8> {
+    fn value(byte: u8) -> Option<u32> {
+        match byte {
+            b'A'..=b'Z' => Some(u32::from(byte - b'A')),
+            b'a'..=b'z' => Some(u32::from(byte - b'a') + 26),
+            b'0'..=b'9' => Some(u32::from(byte - b'0') + 52),
+            b'+' => Some(62),
+            b'/' => Some(63),
+            _ => None,
+        }
+    }
+    let mut out = Vec::new();
+    let mut acc: u32 = 0;
+    let mut bits = 0;
+    for byte in text.bytes() {
+        if byte.is_ascii_whitespace() || byte == b'=' {
+            continue;
+        }
+        let v = value(byte).unwrap_or_else(|| panic!("bad base64 byte: {}", byte as char));
+        acc = (acc << 6) | v;
+        bits += 6;
+        if bits >= 8 {
+            bits -= 8;
+            out.push((acc >> bits) as u8);
+        }
+    }
+    out
 }
 
 /// Where the Qt of this build keeps its headers (QMAKE, else qmake6, else qmake).
