@@ -167,13 +167,13 @@ pub struct Row {
 
 /// The mailboxes every Account has, in sidebar order: key, label, icon, count.
 pub const MAILBOXES: [(&str, &str, &str, Counted); 7] = [
-    ("inbox", "Inbox", "inbox", Counted::Unread),
-    ("starred", "Starred", "star", Counted::None),
-    ("sent", "Sent", "send", Counted::None),
-    ("drafts", "Drafts", "file", Counted::Total),
-    ("archive", "Archive", "archive", Counted::None),
-    ("spam", "Spam", "spam", Counted::None),
-    ("trash", "Trash", "trash", Counted::None),
+    ("inbox", "收件箱", "inbox", Counted::Unread),
+    ("starred", "已加星标", "star", Counted::None),
+    ("sent", "已发送", "send", Counted::None),
+    ("drafts", "草稿", "file", Counted::Total),
+    ("archive", "归档", "archive", Counted::None),
+    ("spam", "垃圾邮件", "spam", Counted::None),
+    ("trash", "回收站", "trash", Counted::None),
 ];
 
 /// Gmail's inbox categories as the Gmail source lists them (label id, name), in Gmail's order.
@@ -340,13 +340,13 @@ mod tests {
         assert_eq!(
             names,
             [
-                "Inbox",
-                "Starred",
-                "Sent",
-                "Drafts",
-                "Archive",
-                "Spam",
-                "Trash",
+                "收件箱",
+                "已加星标",
+                "已发送",
+                "草稿",
+                "归档",
+                "垃圾邮件",
+                "回收站",
                 "Promotions",
                 "Social",
                 "Legal",

@@ -113,8 +113,8 @@ fn list(tokens: &Tokens) -> Value {
         let origin = t
             .author
             .as_deref()
-            .map(|a| format!("By {a}"))
-            .unwrap_or_else(|| "Made by you".into());
+            .map(|a| format!("作者：{a}"))
+            .unwrap_or_else(|| "你创建的".into());
         match entry(tokens, &format!("custom:{id}"), "custom", &origin, &t) {
             Ok(e) => out.push(e),
             Err(e) => log::warn!("theme {id}: {e}"),

@@ -246,7 +246,7 @@ pub fn to_line(meta: &MessageMeta, account: &Account) -> String {
         .chain(&meta.cc)
         .map(|a| {
             if is_own(a, account) {
-                "you".to_string()
+                "你".to_string()
             } else {
                 first_name(a)
             }
@@ -255,7 +255,7 @@ pub fn to_line(meta: &MessageMeta, account: &Account) -> String {
     if names.is_empty() {
         String::new()
     } else {
-        format!("to {}", names.join(", "))
+        format!("发给 {}", names.join("、"))
     }
 }
 
@@ -347,7 +347,7 @@ mod tests {
         let omar = person(Some("Omar Farouk"), "omar@example.org");
         let me = person(None, "Me@Example.com");
         let m = message(lina.clone(), vec![me.clone(), omar], vec![]);
-        assert_eq!(to_line(&m, &account()), "to you, Omar");
+        assert_eq!(to_line(&m, &account()), "发给 你、Omar");
         assert_eq!(display_name(&lina), "Lina Haddad");
         assert_eq!(
             display_name(&person(None, "noreply@github.example.com")),
@@ -361,7 +361,7 @@ mod tests {
             &[&account().address],
         );
         assert_eq!(view.messages[0].from, "You");
-        assert_eq!(view.messages[0].to_line, "to Lina");
+        assert_eq!(view.messages[0].to_line, "发给 Lina");
     }
 
     #[test]

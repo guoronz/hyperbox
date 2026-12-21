@@ -15,7 +15,10 @@ QtObject {
     // Each account's sync state: [{ id, name, tone, state, reason, retryAt, retryEvery }].
     readonly property var syncStates: JSON.parse(MailService.accountStatesJson)
     readonly property var scopeState: scope < 0 ? null : syncStates.find(a => a.id === scope) ?? null
-    readonly property string viewStatus: scopeState === null ? MailService.status
+    readonly property string viewStatus: scopeState === null
+        ? ({ "Synced just now": qsTr("Synced just now"), "Syncing…": qsTr("Syncing…"),
+             "Offline": qsTr("Offline"), "Waiting for the server": qsTr("Waiting for the server"),
+             "Sync failed": qsTr("Sync failed"), "Sign-in needed": qsTr("Sign in needed") })[MailService.status] ?? MailService.status
         : ({ idle: qsTr("Synced just now"), syncing: qsTr("Syncing…"), offline: qsTr("Offline"),
              busy: qsTr("Waiting for the server"), failed: qsTr("Sync failed"), signIn: qsTr("Sign in needed"),
              blocked: qsTr("Mail paused") })[scopeState.state] ?? ""

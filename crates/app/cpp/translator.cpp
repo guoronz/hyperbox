@@ -7,10 +7,10 @@
 
 void hyperbox_app_install_translator()
 {
+    // This fork defaults to Chinese: QLocale::system() does not report zh on
+    // macOS for a bundle without localizations. HYPERBOX_LANGUAGE=en disables.
     const QString forced = qEnvironmentVariable("HYPERBOX_LANGUAGE");
-    const bool chinese = forced.isEmpty()
-        ? QLocale::system().name().startsWith(QLatin1String("zh"))
-        : forced.startsWith(QLatin1String("zh"));
+    const bool chinese = forced.isEmpty() || forced.startsWith(QLatin1String("zh"));
     if (!chinese)
         return;
     // Lives for the whole process: QCoreApplication does not take ownership.
@@ -24,6 +24,7 @@ void hyperbox_app_install_translator()
     for (const QString &path : candidates) {
         if (translator.load(path)) {
             QCoreApplication::installTranslator(&translator);
+            QLocale::setDefault(QLocale(QStringLiteral("zh_CN")));
             qInfo() << "hyperbox: Chinese translation loaded from" << path;
             return;
         }
