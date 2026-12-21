@@ -461,17 +461,23 @@ AppFrame {
     KeyAction { action: "mail.select"; enabled: root.mailKeys && !root.draftsView && list.currentIndex >= 0; onActivated: inbox.toggleChecked(list.currentIndex) }
     KeyAction { action: "mail.selectDown"; enabled: root.mailKeys && !root.draftsView && list.currentIndex >= 0; onActivated: root.extendSelection(1) }
     KeyAction { action: "mail.selectUp"; enabled: root.mailKeys && !root.draftsView && list.currentIndex >= 0; onActivated: root.extendSelection(-1) }
-    // Ctrl A checks every thread in view, from the list or the reader alike. It only stands
-    // down for a text input (search, an editor), where it selects the text instead; mailKeys
-    // already excludes search and compose, this covers any other field.
+    // Ctrl A checks every thread in view, from the list or the reader alike, and pressing it
+    // again with every thread in view already checked clears the checks instead. It only
+    // stands down for a text input (search, an editor), where it selects the text instead;
+    // mailKeys already excludes search and compose, this covers any other field. The menu's
+    // Select All comes through here too (Main.selectAllThreads), so both toggle alike.
     readonly property bool textInputFocused: {
         const item = root.Window.activeFocusItem
         return !!item && typeof item.selectAll === "function" && typeof item.cursorPosition === "number"
     }
     function selectAllThreads() {
-        if (root.mailKeys && !root.draftsView && !root.textInputFocused) inbox.checkAll()
+        if (!root.mailKeys || root.draftsView || root.textInputFocused) return
+        if (list.listView.count > 0 && inbox.checkedCount === list.listView.count)
+            inbox.clearChecked()
+        else
+            inbox.checkAll()
     }
-    KeyAction { action: "mail.selectAll"; enabled: root.mailKeys && !root.draftsView && !root.textInputFocused; onActivated: inbox.checkAll() }
+    KeyAction { action: "mail.selectAll"; enabled: root.mailKeys && !root.draftsView && !root.textInputFocused; onActivated: root.selectAllThreads() }
     // Enter opens the cursor's thread; the checks and the bar stay.
     KeyAction {
         action: "mail.open"

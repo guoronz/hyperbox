@@ -13645,8 +13645,12 @@
         <translation>这个地址用不了。填 https 地址，比如 https://book.example.com，或者留空。</translation>
     </message>
     <message>
-        <source>Your own booking service, if you run one. Empty uses book.hyperbox.email. A change applies when Hyperbox next starts.</source>
-        <translation>你自己部署的预约服务。留空则使用 book.hyperbox.email。改完下次启动 Hyperbox 时生效。</translation>
+        <source>Leave empty to use book.hyperbox.email. To keep your calendar credentials on your own server, deploy the booking service yourself, then enter its https address here, such as https://book.example.com. A change applies when Hyperbox next starts.</source>
+        <translation>留空则使用 book.hyperbox.email。想让日历凭证只留在自己的服务器上，就自部署预约服务，再把它的 https 地址填到这里，如 https://book.example.com。改完下次启动 Hyperbox 时生效。</translation>
+    </message>
+    <message>
+        <source>Self-hosting guide</source>
+        <translation>自部署说明</translation>
     </message>
     <message>
         <location filename="../qml/SettingsPages.qml" line="216" />
@@ -14814,7 +14818,7 @@
     <message>
         <location filename="../qml/SettingsPages.qml" line="1654" />
         <source>Free software</source>
-        <translation>自由软件</translation>
+        <translation>开源软件</translation>
     </message>
     <message>
         <location filename="../qml/SettingsPages.qml" line="1655" />

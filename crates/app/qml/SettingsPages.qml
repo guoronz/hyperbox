@@ -1580,8 +1580,12 @@ Item {
                     title: qsTr("Booking server")
                     description: bookingServerField.invalid
                         ? qsTr("That is not a usable address. Use an https address, such as https://book.example.com, or leave it empty.")
-                        : qsTr("Your own booking service, if you run one. Empty uses book.hyperbox.email. A change applies when Hyperbox next starts.")
+                        : qsTr("Leave empty to use book.hyperbox.email. To keep your calendar credentials on your own server, deploy the booking service yourself, then enter its https address here, such as https://book.example.com. A change applies when Hyperbox next starts.")
                     status: bookingServerField.invalid ? "danger" : ""
+                    details: ExternalLink {
+                        text: qsTr("Self-hosting guide")
+                        onClicked: root.openUrl("https://github.com/guoronz/hyperbox/blob/zh-cn-localization/docs/self-host-booking.md")
+                    }
                     TextField {
                         id: bookingServerField
                         objectName: "bookingServerField"
